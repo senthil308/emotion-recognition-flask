@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | EmotionAI Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ================= DARK MODE STYLES ================= */
+        :root {
+            --bg-primary: #f0f4f8;
+            --bg-secondary: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --accent-primary: #667eea;
+            --accent-secondary: #764ba2;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --sidebar-bg: rgba(255, 255, 255, 0.95);
+            --hover-bg: rgba(102, 126, 234, 0.1);
+            --glow-color: rgba(102, 126, 234, 0.3);
+        }
+
+        body.dark-mode {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: rgba(30, 41, 59, 0.9);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-primary: #60a5fa;
+            --accent-secondary: #a78bfa;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --sidebar-bg: rgba(15, 23, 42, 0.98);
+            --hover-bg: rgba(96, 165, 250, 0.15);
+            --glow-color: rgba(96, 165, 250, 0.4);
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        .sidebar {
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-mode .glass-panel {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .main-content {
+            background: var(--bg-primary);
+        }
+
+        .top-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-item {
+            color: var(--text-secondary);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: var(--hover-bg);
+            color: var(--accent-primary);
+        }
+
+        .brand-text {
+            color: var(--text-primary);
+        }
+
+        .page-title h1 {
+            color: var(--text-primary);
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-value {
+            color: var(--text-primary);
+        }
+
+        /* ================= DARK MODE TOGGLE BUTTON ================= */
+        #themeToggle {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px var(--glow-color);
+        }
+
+        #themeToggle:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px var(--glow-color);
+        }
+
+        #themeToggle:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        #themeToggle i {
+            transition: all 0.4s ease;
+        }
+
+        body.dark-mode #themeToggle {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+        }
+
+        #themeToggle.toggling i {
+            transform: rotate(360deg) scale(0.8);
+        }
+
+        /* ================= FULLSCREEN STYLES - FIXED ================= */
+        
+        .camera-viewport {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .camera-viewport.fullscreen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 2147483647 !important;
+            background: #000 !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .camera-viewport.fullscreen .video-container {
+            width: 100% !important;
+            height: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            position: relative !important;
+            z-index: 1 !important;
+        }
+
+        .camera-viewport.fullscreen .video-feed {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain !important;
+            max-width: 100vw !important;
+            max-height: 100vh !important;
+            display: block !important;
+        }
+
+        .camera-viewport.fullscreen .camera-placeholder {
+            display: none !important;
+        }
+
+        .camera-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.95);
+            z-index: 10;
+        }
+
+        .camera-placeholder.hidden {
+            display: none !important;
+        }
+
+        .exit-fullscreen-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2147483647 !important;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .camera-viewport.fullscreen .exit-fullscreen-btn {
+            display: flex !important;
+        }
+
+        .exit-fullscreen-btn:hover {
+            background: rgba(255, 0, 0, 0.9);
+            border-color: rgba(255, 0, 0, 0.5);
+            transform: scale(1.1);
+        }
+
+        #fullscreenBtn.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        body.fullscreen-active {
+            overflow: hidden !important;
+        }
+
+        .camera-viewport.fullscreen .detection-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5 !important;
+        }
+
+        .camera-viewport.fullscreen .scan-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2 !important;
+        }
+
+        .camera-viewport.fullscreen .corner-marker {
+            z-index: 3 !important;
+        }
+
+        /* ================= EMOTION TAG HIDDEN ================= */
+        .emotion-tag {
+            display: none !important;
+        }
+
+        * {
+            transition: background-color 0.3s ease, 
+                        border-color 0.3s ease, 
+                        color 0.3s ease,
+                        box-shadow 0.3s ease;
+        }
+    </style>
+</head>
+<body class="dashboard-page">
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar glass-panel" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <div class="logo-pulse">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <span class="brand-text">Emotion<span class="brand-highlight">AI</span></span>
+            </div>
+            <button class="sidebar-toggle magnetic-btn" id="sidebarToggle">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-label">Dashboard</span>
+                <a href="#" class="nav-item active" data-page="camera">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <span class="nav-text">Live Analysis</span>
+                    <div class="nav-glow"></div>
+                </a>
+               <a href="{{ url_for('main.history') }}" class="nav-item">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <span class="nav-text">Emotion History</span>
+                    <div class="nav-glow"></div>
+                </a>
+               <a href="{{ url_for('main.reports') }}" class="nav-item">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-file-export"></i>
+                    </div>
+                    <span class="nav-text">Reports</span>
+                    <div class="nav-glow"></div>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <span class="nav-label">System</span>
+                <a href="{{ url_for('main.settings') }}" class="nav-item">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-sliders-h"></i>
+                    </div>
+                    <span class="nav-text">Settings</span>
+                    <div class="nav-glow"></div>
+                </a>
+                <a href="#" class="nav-item" data-page="help">
+                    <div class="nav-icon-wrapper">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <span class="nav-text">Help</span>
+                    <div class="nav-glow"></div>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile-mini">
+                <div class="user-avatar-glow">
+                    <div class="user-avatar">{{ username[0]|upper }}</div>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">{{ username }}</span>
+                    <span class="user-status"><i class="fas fa-circle"></i> Online</span>
+                </div>
+            </div>
+            <a href="{{ url_for('main.logout') }}" class="logout-btn magnetic-btn">
+                <i class="fas fa-power-off"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar glass-panel">
+            <div class="page-title">
+                <h1><i class="fas fa-wave-square"></i> Live Emotion Detection</h1>
+                <span class="page-subtitle">Real-time facial analysis & emotion recognition</span>
+            </div>
+
+            <div class="top-actions">
+                <div class="action-group">
+                    <button class="action-btn magnetic-btn" id="themeToggle" title="Toggle Theme">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                    <button class="action-btn magnetic-btn notification-btn" id="notificationBtn" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-pulse"></span>
+                    </button>
+                </div>
+                
+                <div class="system-status">
+                    <div class="status-indicator online">
+                        <span class="status-dot"></span>
+                        <span class="status-text">System Online</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="content-wrapper">
+            <!-- Live Stats Grid -->
+            <div class="stats-container">
+                <div class="stat-card glass-panel emotion-card" id="emotionCard">
+                    <div class="card-glow"></div>
+                    <div class="stat-header">
+                        <div class="stat-icon animated-icon">
+                            <i class="fas fa-heart-pulse" id="emotionIcon"></i>
+                        </div>
+                        <div class="live-badge">
+                            <span class="live-dot"></span>
+                            LIVE
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-panel metric-card">
+                    <div class="card-glow"></div>
+                    <div class="stat-header">
+                        <div class="stat-icon bg-gradient-blue">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                    </div>
+                    <div class="stat-body">
+                        <h3>Processing Speed</h3>
+                        <p class="stat-value" id="detectionTime">--</p>
+                        <span class="stat-unit">milliseconds</span>
+                        <div class="performance-bar">
+                            <div class="perf-fill" id="perfFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-panel metric-card">
+                    <div class="card-glow"></div>
+                    <div class="stat-header">
+                        <div class="stat-icon bg-gradient-purple">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                    </div>
+                    <div class="stat-body">
+                        <h3>Frame Rate</h3>
+                        <p class="stat-value" id="fpsValue">0</p>
+                        <span class="stat-unit">FPS</span>
+                        <div class="fps-graph" id="fpsGraph"></div>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-panel metric-card">
+                    <div class="card-glow"></div>
+                    <div class="stat-header">
+                        <div class="stat-icon bg-gradient-green">
+                            <i class="fas fa-film"></i>
+                        </div>
+                    </div>
+                    <div class="stat-body">
+                        <h3>Frames Processed</h3>
+                        <p class="stat-value" id="totalFrames">0</p>
+                        <span class="stat-unit">total frames</span>
+                        <div class="frame-counter">
+                            <span class="counter-label">Session Duration</span>
+                            <span class="counter-time" id="sessionTime">00:00:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Camera Control Section -->
+            <div class="camera-section glass-panel">
+                <div class="section-header">
+                    <div class="header-title">
+                        <div class="title-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div>
+                            <h2>Camera Feed</h2>
+                            <span class="header-subtitle" id="cameraStatus">Camera is offline</span>
+                        </div>
+                    </div>
+                    
+                    <div class="camera-controls">
+                        <button class="btn btn-glass magnetic-btn" id="snapshotBtn" disabled>
+                            <i class="fas fa-camera"></i>
+                            <span>Snapshot</span>
+                        </button>
+                        <button class="btn btn-primary magnetic-btn btn-glow" id="toggleCamera">
+                            <i class="fas fa-power-off"></i>
+                            <span>Start Camera</span>
+                        </button>
+                        <button class="btn btn-icon magnetic-btn" id="fullscreenBtn" title="Toggle Fullscreen">
+                            <i class="fas fa-expand" id="fullscreenIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="camera-wrapper">
+                    <div class="camera-viewport" id="cameraContainer">
+                        <!-- EXIT FULLSCREEN BUTTON -->
+                        <button class="exit-fullscreen-btn" id="exitFullscreenBtn" title="Exit Fullscreen">
+                            <i class="fas fa-compress"></i>
+                        </button>
+
+                        <div class="video-container">
+                            <img src="" alt="Video Feed" id="videoFeed" class="video-feed">
+                            
+                            <!-- Scanning Effects -->
+                            <div class="scan-overlay">
+                                <div class="scan-line"></div>
+                                <div class="scan-grid"></div>
+                            </div>
+                            
+                            <!-- Face Detection Frame - EMOTION TAG REMOVED -->
+                            <div class="detection-frame" id="faceFrame">
+                                <div class="frame-corner tl"></div>
+                                <div class="frame-corner tr"></div>
+                                <div class="frame-corner bl"></div>
+                                <div class="frame-corner br"></div>
+                                <div class="frame-target"></div>
+                                <!-- EMOTION TAG REMOVED FROM HERE -->
+                            </div>
+                            
+                            <!-- Corner Markers -->
+                            <div class="corner-marker top-left">
+                                <div class="marker-line-h"></div>
+                                <div class="marker-line-v"></div>
+                            </div>
+                            <div class="corner-marker top-right">
+                                <div class="marker-line-h"></div>
+                                <div class="marker-line-v"></div>
+                            </div>
+                            <div class="corner-marker bottom-left">
+                                <div class="marker-line-h"></div>
+                                <div class="marker-line-v"></div>
+                            </div>
+                            <div class="corner-marker bottom-right">
+                                <div class="marker-line-h"></div>
+                                <div class="marker-line-v"></div>
+                            </div>
+                        </div>
+
+                        <!-- Placeholder State -->
+                        <div class="camera-placeholder" id="cameraPlaceholder">
+                            <div class="placeholder-content">
+                                <div class="placeholder-icon">
+                                    <i class="fas fa-video-slash"></i>
+                                </div>
+                                <h3>Camera Offline</h3>
+                                <p>Click "Start Camera" to begin real-time emotion detection</p>
+                                <div class="placeholder-features">
+                                    <span><i class="fas fa-check"></i> AI-Powered</span>
+                                    <span><i class="fas fa-check"></i> Real-time</span>
+                                    <span><i class="fas fa-check"></i> Secure</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Sidebar -->
+                    <div class="analysis-sidebar glass-panel">
+                        <div class="sidebar-header">
+                            <h3><i class="fas fa-chart-pie"></i> Analysis</h3>
+                            <div class="status-pill" id="analysisStatus">Standby</div>
+                        </div>
+
+                        <div class="timeline-section">
+                            <h4>Emotion Timeline</h4>
+                            <div class="timeline-chart" id="timelineChart">
+                                <div class="chart-placeholder">
+                                    <i class="fas fa-wave-square"></i>
+                                    <span>Start camera to see data</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="log-section">
+                            <h4>Recent Detections</h4>
+                            <div class="detection-list" id="detectionLog">
+                                <div class="log-empty">
+                                    <i class="fas fa-history"></i>
+                                    <span>No detections yet</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="quick-stats">
+                            <div class="quick-stat">
+                                <span class="quick-label">Dominant</span>
+                                <span class="quick-value" id="dominantEmotion">--</span>
+                            </div>
+                            <div class="quick-stat">
+                                <span class="quick-label">Stability</span>
+                                <span class="quick-value" id="emotionStability">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Cards -->
+            <div class="features-grid">
+                <div class="feature-card glass-panel">
+                    <div class="feature-icon bg-gradient-pink">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>AI Model</h3>
+                    <p>Deep learning emotion recognition with 99.2% accuracy</p>
+                    <div class="feature-meta">
+                        <span class="badge">v2.1.0</span>
+                        <span class="status active">Active</span>
+                    </div>
+                </div>
+
+                <div class="feature-card glass-panel">
+                    <div class="feature-icon bg-gradient-cyan">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Privacy First</h3>
+                    <p>All processing done locally. No data leaves your device.</p>
+                    <div class="feature-meta">
+                        <span class="badge">Encrypted</span>
+                        <span class="status secure">Secure</span>
+                    </div>
+                </div>
+
+                <div class="feature-card glass-panel">
+                    <div class="feature-icon bg-gradient-orange">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Lightning Fast</h3>
+                    <p>Optimized for real-time processing with minimal latency</p>
+                    <div class="feature-meta">
+                        <span class="badge">< 50ms</span>
+                        <span class="status optimal">Optimal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor" id="cursor"></div>
+    <div class="cursor-trail" id="cursorTrail"></div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        // ================= DARK MODE =================
+        (function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            const body = document.body;
+            
+            const savedTheme = localStorage.getItem('darkMode');
+            const isDarkMode = savedTheme === 'true';
+            
+            if (isDarkMode) {
+                body.classList.add('dark-mode');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+            
+            function toggleDarkMode() {
+                themeToggle.classList.add('toggling');
+                const isDark = body.classList.toggle('dark-mode');
+                
+                if (isDark) {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                } else {
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                }
+                
+                localStorage.setItem('darkMode', isDark);
+                
+                setTimeout(() => {
+                    themeToggle.classList.remove('toggling');
+                }, 400);
+            }
+            
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleDarkMode();
+                });
+            }
+        })();
+
+        // ================= FULLSCREEN =================
+        (function() {
+            const fullscreenBtn = document.getElementById('fullscreenBtn');
+            const fullscreenIcon = document.getElementById('fullscreenIcon');
+            const cameraContainer = document.getElementById('cameraContainer');
+            const exitFullscreenBtn = document.getElementById('exitFullscreenBtn');
+            const body = document.body;
+            
+            let isFullscreen = false;
+            
+            function enterFullscreen() {
+                isFullscreen = true;
+                
+                cameraContainer.classList.add('fullscreen');
+                body.classList.add('fullscreen-active');
+                
+                fullscreenIcon.classList.remove('fa-expand');
+                fullscreenIcon.classList.add('fa-compress');
+                fullscreenBtn.classList.add('active');
+                fullscreenBtn.title = 'Exit Fullscreen';
+                
+                const placeholder = document.getElementById('cameraPlaceholder');
+                if (placeholder) {
+                    placeholder.style.display = 'none';
+                }
+                
+                const elementsToHide = [
+                    document.querySelector('.sidebar'),
+                    document.querySelector('.top-bar'),
+                    document.querySelector('.stats-container'),
+                    document.querySelector('.features-grid'),
+                    document.querySelector('.analysis-sidebar'),
+                    document.querySelector('.camera-section > .section-header'),
+                    document.querySelector('.bg-animation')
+                ];
+                
+                elementsToHide.forEach(el => {
+                    if (el) el.style.display = 'none';
+                });
+                
+                const cameraSection = document.querySelector('.camera-section');
+                if (cameraSection) {
+                    cameraSection.style.cssText = 'background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important;';
+                }
+                
+                const mainContent = document.querySelector('.main-content');
+                if (mainContent) {
+                    mainContent.style.padding = '0';
+                }
+                
+                const contentWrapper = document.querySelector('.content-wrapper');
+                if (contentWrapper) {
+                    contentWrapper.style.padding = '0';
+                }
+                
+                const cameraWrapper = document.querySelector('.camera-wrapper');
+                if (cameraWrapper) {
+                    cameraWrapper.style.cssText = 'display: block !important; width: 100vw !important; height: 100vh !important;';
+                }
+                
+                const videoFeed = document.getElementById('videoFeed');
+                if (videoFeed) {
+                    videoFeed.style.display = 'block';
+                }
+                
+                console.log('Fullscreen: ON');
+            }
+            
+            function exitFullscreen() {
+                isFullscreen = false;
+                
+                cameraContainer.classList.remove('fullscreen');
+                body.classList.remove('fullscreen-active');
+                
+                fullscreenIcon.classList.remove('fa-compress');
+                fullscreenIcon.classList.add('fa-expand');
+                fullscreenBtn.classList.remove('active');
+                fullscreenBtn.title = 'Toggle Fullscreen';
+                
+                const placeholder = document.getElementById('cameraPlaceholder');
+                const videoFeed = document.getElementById('videoFeed');
+                if (placeholder && (!videoFeed || !videoFeed.src || videoFeed.src === '')) {
+                    placeholder.style.display = 'flex';
+                }
+                
+                const elementsToShow = [
+                    document.querySelector('.sidebar'),
+                    document.querySelector('.top-bar'),
+                    document.querySelector('.stats-container'),
+                    document.querySelector('.features-grid'),
+                    document.querySelector('.analysis-sidebar'),
+                    document.querySelector('.camera-section > .section-header'),
+                    document.querySelector('.bg-animation')
+                ];
+                
+                elementsToShow.forEach(el => {
+                    if (el) el.style.display = '';
+                });
+                
+                const cameraSection = document.querySelector('.camera-section');
+                if (cameraSection) {
+                    cameraSection.style.cssText = '';
+                }
+                
+                const mainContent = document.querySelector('.main-content');
+                if (mainContent) {
+                    mainContent.style.padding = '';
+                }
+                
+                const contentWrapper = document.querySelector('.content-wrapper');
+                if (contentWrapper) {
+                    contentWrapper.style.padding = '';
+                }
+                
+                const cameraWrapper = document.querySelector('.camera-wrapper');
+                if (cameraWrapper) {
+                    cameraWrapper.style.cssText = '';
+                }
+                
+                console.log('Fullscreen: OFF');
+            }
+            
+            function toggleFullscreen() {
+                if (isFullscreen) {
+                    exitFullscreen();
+                } else {
+                    enterFullscreen();
+                }
+            }
+            
+            if (fullscreenBtn) {
+                fullscreenBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleFullscreen();
+                });
+            }
+            
+            if (exitFullscreenBtn) {
+                exitFullscreenBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    exitFullscreen();
+                });
+            }
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && isFullscreen) {
+                    exitFullscreen();
+                }
+            });
+        })();
+
+        // ================= CAMERA CONTROLS =================
+        (function() {
+            const toggleCameraBtn = document.getElementById('toggleCamera');
+            const snapshotBtn = document.getElementById('snapshotBtn');
+            const videoFeed = document.getElementById('videoFeed');
+            const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+            const cameraStatus = document.getElementById('cameraStatus');
+            
+            let isCameraOn = false;
+            
+            if (toggleCameraBtn) {
+                toggleCameraBtn.addEventListener('click', function() {
+                    isCameraOn = !isCameraOn;
+                    
+                    if (isCameraOn) {
+                        videoFeed.src = "{{ url_for('main.video_feed') }}";
+                        videoFeed.style.display = 'block';
+                        
+                        if (cameraPlaceholder) {
+                            cameraPlaceholder.classList.add('hidden');
+                            cameraPlaceholder.style.display = 'none';
+                        }
+                        
+                        cameraStatus.textContent = 'Camera is active';
+                        cameraStatus.style.color = '#00ff96';
+                        toggleCameraBtn.innerHTML = '<i class="fas fa-stop"></i><span>Stop Camera</span>';
+                        toggleCameraBtn.classList.remove('btn-primary');
+                        toggleCameraBtn.classList.add('btn-danger');
+                        snapshotBtn.disabled = false;
+                    } else {
+                        videoFeed.src = '';
+                        videoFeed.style.display = 'none';
+                        
+                        if (cameraPlaceholder) {
+                            cameraPlaceholder.classList.remove('hidden');
+                            cameraPlaceholder.style.display = 'flex';
+                        }
+                        
+                        cameraStatus.textContent = 'Camera is offline';
+                        cameraStatus.style.color = '';
+                        toggleCameraBtn.innerHTML = '<i class="fas fa-power-off"></i><span>Start Camera</span>';
+                        toggleCameraBtn.classList.remove('btn-danger');
+                        toggleCameraBtn.classList.add('btn-primary');
+                        snapshotBtn.disabled = true;
+                    }
+                });
+            }
+            
+            if (snapshotBtn) {
+                snapshotBtn.addEventListener('click', function() {
+                    alert('Snapshot captured!');
+                });
+            }
+        })();
+
+        // ================= NOTIFICATIONS =================
+        (function() {
+            const notificationBtn = document.getElementById('notificationBtn');
+            
+            if (notificationBtn) {
+                notificationBtn.addEventListener('click', function() {
+                    alert('Notifications:\n• New emotion detected: Happy\n• System performance optimal\n• Camera connected successfully');
+                });
+            }
+        })();
+
+        // ================= SESSION TIMER =================
+        (function() {
+            let seconds = 0;
+            const sessionTimeEl = document.getElementById('sessionTime');
+            
+            setInterval(function() {
+                seconds++;
+                const hrs = Math.floor(seconds / 3600).toString().padStart(2, '0');
+                const mins = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+                const secs = (seconds % 60).toString().padStart(2, '0');
+                if (sessionTimeEl) {
+                    sessionTimeEl.textContent = `${hrs}:${mins}:${secs}`;
+                }
+            }, 1000);
+        })();
+    </script>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

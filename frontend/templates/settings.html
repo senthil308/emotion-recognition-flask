@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Settings | EmotionAI Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dashboard-page">
+
+<div class="bg-animation">
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+</div>
+
+<main class="main-content">
+
+<header class="top-bar glass-panel">
+    <div class="page-title">
+        <h1>⚙ Account Settings</h1>
+        <span class="page-subtitle">Update your profile & security</span>
+    </div>
+</header>
+
+<div class="content-wrapper">
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert {{ category }}">
+                <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="glass-panel setting-card" id="settings-card">
+
+        <form method="POST" action="{{ url_for('main.settings') }}">
+            
+            <!-- Username Section -->
+            <div class="section-header">
+                <i class="fas fa-user"></i>
+                <h3>Profile Information</h3>
+            </div>
+
+            <div class="form-group">
+                <label>Current Username</label>
+                <input type="text" value="{{ current_user.username }}" disabled class="disabled-input">
+            </div>
+
+            <div class="form-group">
+                <label>New Username</label>
+                <input type="text" name="username" placeholder="Enter new username">
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Password Section -->
+            <div class="section-header" id="password-section">
+                <i class="fas fa-lock"></i>
+                <h3>Change Password</h3>
+            </div>
+
+            <div class="form-group password-field">
+                <label>Current Password <span style="color: #ff4d6d;">*</span></label>
+                <div class="input-wrapper">
+                    <input type="password" name="current_password" id="current_password" placeholder="Enter current password">
+                    <button type="button" class="toggle-password" onclick="togglePassword('current_password', this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group password-field">
+                <label>New Password <span style="color: #ff4d6d;">*</span></label>
+                <div class="input-wrapper">
+                    <input type="password" name="new_password" id="new_password" placeholder="Enter new password (min 6 chars)" minlength="6">
+                    <button type="button" class="toggle-password" onclick="togglePassword('new_password', this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <small style="color: rgba(255,255,255,0.5); margin-top: 5px;">Minimum 6 characters</small>
+            </div>
+
+            <div class="form-group password-field">
+                <label>Confirm New Password <span style="color: #ff4d6d;">*</span></label>
+                <div class="input-wrapper">
+                    <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirm new password">
+                    <button type="button" class="toggle-password" onclick="togglePassword('confirm_password', this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-glow">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+</main>
+
+<style>
+
+.setting-card{
+    max-width:600px;
+    margin:auto;
+    padding:40px;
+    border-radius:20px;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.3s ease;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    color: #00ffcc;
+}
+
+.section-header i {
+    font-size: 1.2em;
+}
+
+.section-header h3 {
+    margin: 0;
+    font-size: 1.1em;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+    margin-bottom:20px;
+}
+
+.form-group label{
+    margin-bottom:8px;
+    font-weight:600;
+}
+
+.form-group input{
+    padding:12px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.2);
+    background:rgba(255,255,255,0.05);
+    color:white;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-group input:focus{
+    outline:none;
+    border:1px solid #00ffcc;
+    box-shadow: 0 0 10px rgba(0,255,204,0.2);
+}
+
+.disabled-input {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    padding: 5px;
+}
+
+.toggle-password:hover {
+    color: #00ffcc;
+}
+
+.divider{
+    height:1px;
+    background:rgba(255,255,255,0.2);
+    margin:30px 0;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.btn{
+    padding:14px 24px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.btn-primary{
+    background:linear-gradient(45deg,#00ffcc,#0099ff);
+    color:black;
+    flex: 1;
+    justify-content: center;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,255,204,0.3);
+}
+
+.btn-secondary {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.btn-secondary:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.alert{
+    max-width:600px;
+    margin:0 auto 20px;
+    padding:15px;
+    border-radius:10px;
+    text-align:center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.success{
+    background:rgba(0,255,150,0.15);
+    color:#00ffcc;
+    border: 1px solid rgba(0,255,150,0.3);
+}
+
+.error{
+    background:rgba(255,0,80,0.15);
+    color:#ff4d6d;
+    border: 1px solid rgba(255,0,80,0.3);
+}
+
+</style>
+
+<script>
+// Toggle password visibility
+function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Auto-focus password section when coming from forgot password (while logged in)
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const section = urlParams.get('section');
+    
+    if (section === 'password') {
+        const currentPasswordInput = document.getElementById('current_password');
+        const passwordSection = document.getElementById('password-section');
+        
+        // Scroll to password section
+        setTimeout(() => {
+            passwordSection.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+            
+            // Focus on current password field
+            setTimeout(() => {
+                currentPasswordInput.focus();
+            }, 500);
+        }, 300);
+    }
+});
+</script>
+
+</body>
+</html>

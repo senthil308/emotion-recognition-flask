@@ -1,0 +1,163 @@
+<!-- templates/register.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Emotion Recognition AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-page">
+    <div class="bg-animation">
+        <div class="gradient-sphere sphere-1"></div>
+        <div class="gradient-sphere sphere-2"></div>
+        <div class="gradient-sphere sphere-3"></div>
+        <div class="particles" id="particles"></div>
+    </div>
+
+    <div class="glass-container">
+        <div class="auth-card register-card">
+            <div class="brand-section">
+                <div class="logo-wrapper">
+                    <div class="logo-ring ring-1"></div>
+                    <div class="logo-ring ring-2"></div>
+                    <div class="logo-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                </div>
+                <h1 class="brand-title">Create<span>Account</span></h1>
+                <p class="brand-subtitle">Join the future of emotion AI</p>
+            </div>
+
+            <form method="POST" class="auth-form" id="registerForm">
+                {% if error %}
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>{{ error }}</span>
+                    <button type="button" class="close-alert" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                {% endif %}
+
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" name="username" id="username" required placeholder=" " autocomplete="username">
+                        <label for="username">Username</label>
+                        <div class="input-focus-border"></div>
+                    </div>
+                    <div class="validation-hint">
+                        <i class="fas fa-info-circle"></i>
+                        <span>3-20 characters, alphanumeric only</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" name="password" id="password" required placeholder=" " autocomplete="new-password">
+                        <label for="password">Password</label>
+                        <button type="button" class="toggle-password" onclick="togglePassword('password', this)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <div class="input-focus-border"></div>
+                    </div>
+                    
+                    <!-- Password Strength Meter -->
+                    <div class="password-strength">
+                        <div class="strength-bars">
+                            <div class="strength-bar" data-strength="1"></div>
+                            <div class="strength-bar" data-strength="2"></div>
+                            <div class="strength-bar" data-strength="3"></div>
+                            <div class="strength-bar" data-strength="4"></div>
+                        </div>
+                        <span class="strength-text">Password strength</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" name="confirm_password" id="confirm_password" required placeholder=" " autocomplete="new-password">
+                        <label for="confirm_password">Confirm Password</label>
+                        <button type="button" class="toggle-password" onclick="togglePassword('confirm_password', this)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <div class="input-focus-border"></div>
+                    </div>
+                </div>
+
+                <div class="terms-checkbox">
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox" name="terms" required>
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">I agree to the <a href="#" class="link-highlight">Terms</a> and <a href="#" class="link-highlight">Privacy Policy</a></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-glow">
+                    <span class="btn-text">Create Account</span>
+                    <i class="fas fa-arrow-right btn-icon"></i>
+                    <div class="btn-loading">
+                        <div class="spinner"></div>
+                    </div>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{{ url_for('main.login') }}" class="link-highlight">Sign in</a></p>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-content">
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h3>Analytics Dashboard</h3>
+                            <p>Track emotion patterns over time</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h3>Export Reports</h3>
+                            <p>Download detailed analysis reports</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="feature-text">
+                            <h3>Multi-User Support</h3>
+                            <p>Collaborate with your team</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tech-stack">
+                    <span class="tech-badge">Deep Learning</span>
+                    <span class="tech-badge">Computer Vision</span>
+                    <span class="tech-badge">Neural Networks</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-cursor" id="cursor"></div>
+    <div class="cursor-trail" id="cursorTrail"></div>
+    <div class="toast-container" id="toastContainer"></div>
+
+   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+   <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

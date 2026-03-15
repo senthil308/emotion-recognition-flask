@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | EmotionAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-page">
+    <div class="bg-animation">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    {% include 'sidebar.html' %}
+
+    <main class="main-content">
+        <header class="top-bar glass-panel">
+            <div class="page-title">
+                <h1><i class="fas fa-file-export"></i> Reports</h1>
+                <span class="page-subtitle">Export your emotion analysis data</span>
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="reports-grid">
+                <div class="report-card glass-panel">
+                    <div class="report-icon bg-gradient-blue">
+                        <i class="fas fa-file-csv"></i>
+                    </div>
+                    <h3>Export as CSV</h3>
+                    <p>Download your emotion history in CSV format for Excel or other tools</p>
+                    <button class="btn btn-primary" onclick="exportData('csv')">
+                        <i class="fas fa-download"></i> Download CSV
+                    </button>
+                </div>
+
+                <div class="report-card glass-panel">
+                    <div class="report-icon bg-gradient-purple">
+                        <i class="fas fa-file-code"></i>
+                    </div>
+                    <h3>Export as JSON</h3>
+                    <p>Get raw JSON data for integration with other applications</p>
+                    <button class="btn btn-primary" onclick="exportData('json')">
+                        <i class="fas fa-download"></i> Download JSON
+                    </button>
+                </div>
+
+                <div class="report-card glass-panel">
+                    <div class="report-icon bg-gradient-green">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3>Analytics Summary</h3>
+                    <p>View detailed statistics and trends from your sessions</p>
+                    <button class="btn btn-glass" onclick="showAnalytics()">
+                        <i class="fas fa-eye"></i> View Analytics
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        async function exportData(format) {
+            try {
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({format: format})
+                });
+                
+                const data = await response.json();
+                
+                // Create download
+                const blob = new Blob([data.data], {type: format === 'csv' ? 'text/csv' : 'application/json'});
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = data.filename;
+                a.click();
+                window.URL.revokeObjectURL(url);
+                
+                alert(`Downloaded: ${data.filename}`);
+                
+            } catch (error) {
+                console.error('Export failed:', error);
+                alert('Export failed. Please try again.');
+            }
+        }
+        
+        function showAnalytics() {
+            alert('Analytics feature coming in next update!');
+        }
+    </script>
+</body>
+</html>

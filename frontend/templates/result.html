@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result | Emotion Recognition AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="result-page">
+    <div class="result-container">
+        <div class="result-card">
+            <div class="result-header">
+                <div class="success-animation">
+                    <div class="checkmark-circle">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <h1>Analysis Complete</h1>
+                <p>Your emotion data has been processed successfully</p>
+            </div>
+
+            <div class="result-body">
+                <div class="emotion-result" id="dominantEmotion">
+                    <div class="emotion-icon">
+                        <i class="fas fa-face-smile"></i>
+                    </div>
+                    <h2>Dominant Emotion: <span>Happy</span></h2>
+                    <p class="confidence-score">Confidence: 94.2%</p>
+                </div>
+
+                <div class="result-details">
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Session Duration</span>
+                            <span class="detail-value">2m 34s</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Total Frames</span>
+                            <span class="detail-value">3,240</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Avg. Processing</span>
+                            <span class="detail-value">45ms</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Data Points</span>
+                            <span class="detail-value">15,892</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="emotion-timeline">
+                    <h3>Emotion Timeline</h3>
+                    <div class="timeline-chart" id="timelineChart"></div>
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button class="btn btn-secondary" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Report
+                </button>
+                <button class="btn btn-primary" id="downloadBtn">
+                    <i class="fas fa-download"></i> Download CSV
+                </button>
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-glass">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

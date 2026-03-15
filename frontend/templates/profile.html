@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | EmotionAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-page">
+    <div class="bg-animation">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar glass-panel" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <div class="logo-pulse">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <span class="brand-text">Emotion<span class="brand-highlight">AI</span></span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-label">Dashboard</span>
+                <a href="{{ url_for('main.dashboard') }}" class="nav-item">
+                    <div class="nav-icon-wrapper"><i class="fas fa-video"></i></div>
+                    <span class="nav-text">Live Analysis</span>
+                    <div class="nav-glow"></div>
+                </a>
+                <a href="{{ url_for('main.history') }}" class="nav-item">
+                    <div class="nav-icon-wrapper"><i class="fas fa-chart-line"></i></div>
+                    <span class="nav-text">Emotion History</span>
+                    <div class="nav-glow"></div>
+                </a>
+                <a href="{{ url_for('main.reports') }}" class="nav-item">
+                    <div class="nav-icon-wrapper"><i class="fas fa-file-export"></i></div>
+                    <span class="nav-text">Reports</span>
+                    <div class="nav-glow"></div>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <span class="nav-label">System</span>
+                <a href="{{ url_for('main.profile') }}" class="nav-item active">
+                    <div class="nav-icon-wrapper"><i class="fas fa-user"></i></div>
+                    <span class="nav-text">Profile</span>
+                    <div class="nav-glow"></div>
+                </a>
+                <a href="{{ url_for('main.settings') }}" class="nav-item">
+                    <div class="nav-icon-wrapper"><i class="fas fa-sliders-h"></i></div>
+                    <span class="nav-text">Settings</span>
+                    <div class="nav-glow"></div>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{{ url_for('main.logout') }}" class="logout-btn">
+                <i class="fas fa-power-off"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="top-bar glass-panel">
+            <div class="page-title">
+                <h1><i class="fas fa-user-circle"></i> Profile</h1>
+                <span class="page-subtitle">Manage your account information</span>
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="profile-container">
+                <!-- Profile Card -->
+                <div class="profile-card glass-panel">
+                    <div class="profile-header">
+                        <div class="profile-avatar-large">
+                            <span>{{ username[0]|upper }}</span>
+                        </div>
+                        <div class="profile-info">
+                            <h2>{{ username }}</h2>
+                            <span class="profile-role">Pro User</span>
+                            <span class="profile-joined"><i class="fas fa-calendar"></i> Joined {{ join_date }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <span class="stat-number">0</span>
+                            <span class="stat-label">Sessions</span>
+                        </div>
+                        <div class="profile-stat">
+                            <span class="stat-number">0</span>
+                            <span class="stat-label">Detections</span>
+                        </div>
+                        <div class="profile-stat">
+                            <span class="stat-number">92%</span>
+                            <span class="stat-label">Accuracy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Details -->
+                <div class="details-card glass-panel">
+                    <h3><i class="fas fa-id-card"></i> Account Details</h3>
+                    
+                    <div class="detail-item">
+                        <span class="detail-label">Username</span>
+                        <span class="detail-value">{{ username }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">User ID</span>
+                        <span class="detail-value">#{{ user.id }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Account Type</span>
+                        <span class="detail-value"><span class="badge-pro">PRO</span></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Status</span>
+                        <span class="detail-value status-active"><i class="fas fa-circle"></i> Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
